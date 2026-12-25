@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.BitmapFactory
 import android.media.RingtoneManager
 import android.media.projection.MediaProjectionManager
 import android.net.wifi.WifiManager
@@ -14,8 +15,11 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.StatFs
 import android.provider.Settings
+import android.util.Base64
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -34,6 +38,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvRemoteLog: TextView
     private lateinit var etTargetIp: EditText
     private lateinit var etPackageName: EditText
+    private lateinit var ivScreenshot: ImageView
 
     private var serverSocket: ServerSocket? = null
     private var isServerRunning = false
@@ -57,6 +62,7 @@ class MainActivity : AppCompatActivity() {
         tvRemoteLog = findViewById(R.id.tvRemoteLog)
         etTargetIp = findViewById(R.id.etTargetIp)
         etPackageName = findViewById(R.id.etPackageName)
+        ivScreenshot = findViewById(R.id.ivScreenshot)
 
         tvIpInfo.text = "IP Wi-Fi Lokal: ${getLocalIpAddress()} (Port $serverPort)"
 
@@ -78,6 +84,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnRecents).setOnClickListener { sendCommand("NAV:RECENTS") }
         findViewById<Button>(R.id.btnStatus).setOnClickListener { sendCommand("STATUS") }
         findViewById<Button>(R.id.btnRing).setOnClickListener { sendCommand("RING") }
+        findViewById<Button>(R.id.btnScreenshot).setOnClickListener { sendCommand("SCREENSHOT") }
 
         findViewById<Button>(R.id.btnOpenApp).setOnClickListener {
             val pkg = etPackageName.text.toString().trim()
@@ -154,6 +161,10 @@ class MainActivity : AppCompatActivity() {
                     if (ok) "OK: Swipe" else "ERR: Gagal swipe"
                 } else "ERR: Format atau Aksesibilitas"
             }
+            cmd == "SCREENSHOT" -> {
+                if (service != null) service.captureScreenshotBase64()
+                else "ERR: Aksesibilitas belum aktif"
+            }
             cmd.startsWith("OPEN:") -> {
                 val pkg = cmd.removePrefix("OPEN:").trim()
                 val launchIntent = packageManager.getLaunchIntentForPackage(pkg)
@@ -207,7 +218,20 @@ class MainActivity : AppCompatActivity() {
                 val reply = reader.readLine() ?: "Tidak ada balasan"
                 socket.close()
                 runOnUiThread {
-                    tvRemoteLog.text = "Respon: $reply"
+                    if (reply.startsWith("IMG:")) {
+                        try {
+                            val b64 = reply.removePrefix("IMG:")
+                            val bytes = Base64.decode(b64, Base64.DEFAULT)
+                            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                            ivScreenshot.setImageBitmap(bmp)
+                            ivScreenshot.visibility = View.VISIBLE
+                            tvRemoteLog.text = "Respon: Screenshot berhasil diterima (${bytes.size / 1024} KB)"
+                        } catch (e: Exception) {
+                            tvRemoteLog.text = "Gagal decode gambar: ${e.message}"
+                        }
+                    } else {
+                        tvRemoteLog.text = "Respon: $reply"
+                    }
                 }
             } catch (e: Exception) {
                 runOnUiThread {

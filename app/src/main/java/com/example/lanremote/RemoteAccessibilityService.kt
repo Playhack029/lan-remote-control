@@ -2,8 +2,15 @@ package com.example.lanremote
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
+import android.graphics.Bitmap
 import android.graphics.Path
+import android.os.Build
+import android.util.Base64
+import android.view.Display
 import android.view.accessibility.AccessibilityEvent
+import java.io.ByteArrayOutputStream
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 class RemoteAccessibilityService : AccessibilityService() {
 
@@ -57,5 +64,61 @@ class RemoteAccessibilityService : AccessibilityService() {
             "NOTIFICATIONS" -> performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS)
             else -> false
         }
+    }
+
+    fun captureScreenshotBase64(): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            return "ERR: Fitur screenshot membutuhkan Android 11+"
+        }
+        val latch = CountDownLatch(1)
+        var result = "ERR: Timeout mengambil screenshot"
+
+        takeScreenshot(
+            Display.DEFAULT_DISPLAY,
+            mainExecutor,
+            object : TakeScreenshotCallback {
+                override fun onSuccess(screenshotResult: ScreenshotResult) {
+                    try {
+                        val hwBuffer = screenshotResult.hardwareBuffer
+                        val colorSpace = screenshotResult.colorSpace
+                        val hwBitmap = Bitmap.wrapHardwareBuffer(hwBuffer, colorSpace)
+                        hwBuffer.close()
+
+                        if (hwBitmap != null) {
+                            val softBitmap = hwBitmap.copy(Bitmap.Config.ARGB_8888, false)
+                            hwBitmap.recycle()
+                            val maxW = 720
+                            val scaled = if (softBitmap.width > maxW) {
+                                val h = (softBitmap.height.toFloat() * maxW / softBitmap.width).toInt()
+                                Bitmap.createScaledBitmap(softBitmap, maxW, h, true).also {
+                                    softBitmap.recycle()
+                                }
+                            } else {
+                                softBitmap
+                            }
+                            val baos = ByteArrayOutputStream()
+                            scaled.compress(Bitmap.CompressFormat.JPEG, 70, baos)
+                            scaled.recycle()
+                            val b64 = Base64.encodeToString(baos.toByteArray(), Base64.NO_WRAP)
+                            result = "IMG:$b64"
+                        } else {
+                            result = "ERR: Bitmap kosong"
+                        }
+                    } catch (e: Exception) {
+                        result = "ERR: ${e.message}"
+                    } finally {
+                        latch.countDown()
+                    }
+                }
+
+                override fun onFailure(errorCode: Int) {
+                    result = "ERR: Gagal screenshot (kode $errorCode)"
+                    latch.countDown()
+                }
+            }
+        )
+
+        latch.await(6, TimeUnit.SECONDS)
+        return result
     }
 }

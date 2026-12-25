@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">LAN Remote Control</string>
-    <string name="accessibility_service_desc">Mengizinkan kontrol jarak jauh (tap, swipe, navigasi) melalui jaringan Wi-Fi lokal.</string>
+    <string name="accessibility_service_desc">Mengizinkan kontrol jarak jauh (tap, swipe, navigasi, screenshot) melalui jaringan Wi-Fi lokal.</string>
 </resources>

@@ -4,7 +4,6 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Wi-Fi waves (signal remote) -->
     <path
         android:fillColor="#00000000"
         android:strokeColor="#4CAF50"
@@ -17,15 +16,12 @@
         android:strokeWidth="4"
         android:strokeLineCap="round"
         android:pathData="M42,50 A16,16 0 0,1 66,50" />
-    <!-- Phone body -->
     <path
         android:fillColor="#2196F3"
         android:pathData="M41,56 h26 a4,4 0 0,1 4,4 v22 a4,4 0 0,1 -4,4 h-26 a4,4 0 0,1 -4,-4 v-22 a4,4 0 0,1 4,-4 z" />
-    <!-- Phone screen -->
     <path
         android:fillColor="#E3F2FD"
         android:pathData="M42,61 h24 v17 h-24 z" />
-    <!-- Home dot -->
     <path
         android:fillColor="#FFFFFF"
         android:pathData="M54,82 m-2,0 a2,2 0 1,0 4,0 a2,2 0 1,0 -4,0" />

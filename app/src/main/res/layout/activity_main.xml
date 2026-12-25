@@ -156,6 +156,13 @@
                     android:layout_marginStart="4dp" />
             </LinearLayout>
 
+            <Button
+                android:id="@+id/btnScreenshot"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ambil Screenshot Target"
+                android:layout_marginTop="6dp" />
+
             <EditText
                 android:id="@+id/etPackageName"
                 android:layout_width="match_parent"
@@ -179,6 +186,16 @@
                 android:textColor="#E0E0E0"
                 android:textSize="13sp"
                 android:layout_marginTop="10dp" />
+
+            <ImageView
+                android:id="@+id/ivScreenshot"
+                android:layout_width="match_parent"
+                android:layout_height="400dp"
+                android:layout_marginTop="12dp"
+                android:background="#0D0D0D"
+                android:scaleType="fitCenter"
+                android:visibility="gone"
+                android:contentDescription="Hasil Screenshot Target" />
         </LinearLayout>
 
     </LinearLayout>
